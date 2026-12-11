@@ -1,15 +1,11 @@
-from typing import TypeAlias
-
 from utils.input_manager import get_input
 from utils.stats import benchmark
 from utils.timing import timeit
 
-InputType: TypeAlias = str
 PATTERN = {char: pos for pos, char in enumerate("roygbv", start=1)}
 
-
-def part1(data: InputType):
-
+def part1(lines: list[str]):
+    data = "\n".join(lines)
     current = "r"
     result = 0
     for char in data.strip():
@@ -23,7 +19,8 @@ def part1(data: InputType):
     return result
 
 
-def part2(program: InputType):
+def part2(lines: list[str]):
+    program = "\n".join(lines)
     program = program.strip()
     current = "r"
     result = 0
@@ -56,7 +53,7 @@ def part2(program: InputType):
     return result
 
 
-def main(lines: InputType):
+def main(lines):
     with timeit("Part 1"):
         p1 = part1(lines)
     print(p1)
