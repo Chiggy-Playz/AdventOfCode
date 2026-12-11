@@ -20,8 +20,8 @@ def get_input(
 
 
 def get_input(full_path: str | None = None, lines=True, testing=False):
-    # python/<year>/dayNN.py  ->  <repo>/inputs/<year>/dayNN[.test].txt
+    # python/<year>/dayNN.py  ->  <repo>/inputs/<year>/dayNN[.test.1].txt
     script = Path(full_path or inspect.stack()[1].filename).resolve()
-    name = script.stem + (".test" if testing else "") + ".txt"
+    name = script.stem + (".test.1" if testing else "") + ".txt"
     with open(inputs_path / script.parent.name / name) as f:
         return [line.strip("\n") for line in f] if lines else f.read()
