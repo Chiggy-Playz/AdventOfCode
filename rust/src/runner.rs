@@ -150,15 +150,19 @@ fn test_files(year: u16, day: u8) -> Vec<(u32, PathBuf)> {
 // ---------- formatting ----------
 
 fn fmt_time(ns: u128) -> String {
-    let n = ns as f64;
-    if ns < 1_000 {
-        format!("{ns} ns")
-    } else if ns < 1_000_000 {
-        format!("{:.1} µs", n / 1e3)
-    } else if ns < 1_000_000_000 {
-        format!("{:.2} ms", n / 1e6)
+    let t = ns as f64 / 1e9; // seconds
+    if t < 1e-6 {
+        format!("{:.2} ns", t * 1e9)
+    } else if t < 1e-3 {
+        format!("{:.2} µs", t * 1e6)
+    } else if t < 1.0 {
+        format!("{:.2} ms", t * 1e3)
+    } else if t < 60.0 {
+        format!("{t:.2} s")
+    } else if t < 3600.0 {
+        format!("{} min {:.2} s", (t / 60.0) as u32, t % 60.0)
     } else {
-        format!("{:.2} s", n / 1e9)
+        format!("{} hr {} min {:.2} s", (t / 3600.0) as u32, ((t % 3600.0) / 60.0) as u32, t % 60.0)
     }
 }
 

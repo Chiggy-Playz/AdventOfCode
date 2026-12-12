@@ -20,7 +20,6 @@ from time import perf_counter_ns
 from utils.paths import inputs_path, root_path
 from utils.timing import format_time
 
-GOAL_S = 10  # year total goal, in seconds
 SLOW_NS = 1_000_000_000  # a part slower than this is not repeated
 
 
@@ -109,7 +108,7 @@ def cmd_day(year, day, runs):
     for i, (answer, ns, status, want) in enumerate(rows, 1):
         extra = f" (expected {want})" if status == "WRONG" else ""
         print(f"  part{i}  {answer:<24} {format_time(ns, is_ns=True):>10}  {status}{extra}")
-    return 1 if any(r[2] == "WRONG" for r in rows) else 0
+    return 1 if any(r[2] == "WRONG" or r[0].startswith("ERROR") for r in rows) else 0
 
 
 def cmd_test(year, day):
@@ -128,20 +127,21 @@ def cmd_test(year, day):
         n = path.stem.split(".")[-1]
         lines = read_lines(path)
         expected = read_expected(path.with_suffix(".out"))
-        cells = []
+        note = "" if expected else "  (no .out file, nothing to compare)"
+        print(f"  test {n}{note}")
         for i, fn in enumerate(fns):
             answer, _ = run_part(fn, lines, 1)
+            name = f"part{i + 1}"
             if expected is None:
-                cells.append(f"part{i + 1} {answer}")
+                cell = f"{name} {answer}"
             elif expected[i] is None:
-                cells.append(f"part{i + 1} n/a")
+                cell = f"{name} n/a"
             elif answer == expected[i]:
-                cells.append(f"part{i + 1} PASS")
+                cell = f"{name} PASS ({answer})"
             else:
                 failed += 1
-                cells.append(f"part{i + 1} FAIL (got {answer}, expected {expected[i]})")
-        note = "" if expected else "  (no .out file, nothing to compare)"
-        print(f"  test {n}  " + "   ".join(cells) + note)
+                cell = f"{name} FAIL (got {answer}, expected {expected[i]})"
+            print(f"    {cell}")
     return 1 if failed else 0
 
 
@@ -150,7 +150,7 @@ def cmd_all(year, runs, test):
     days = sorted(int(p.stem[3:]) for p in folder.glob("day*.py"))
     if test:
         return max([cmd_test(year, d) for d in days] or [0])
-    print(f"{'day':<5}{'part1':>12}{'part2':>12}{'total':>12}   check")
+    print(f"{'day':<5}{'part1':>12}{'part2':>12}{'total':>15}   check")
     total_ns, bad = 0, 0
     for day in days:
         rows = run_real(year, day, runs)
@@ -169,11 +169,10 @@ def cmd_all(year, runs, test):
             f"{day:02}   "
             f"{format_time(rows[0][1], is_ns=True):>12}"
             f"{format_time(rows[1][1], is_ns=True):>12}"
-            f"{format_time(day_ns, is_ns=True):>12}   {check_col}"
+            f"{format_time(day_ns, is_ns=True):>15}   {check_col}"
         )
-    verdict = "under" if total_ns / 1e9 < GOAL_S else "OVER"
-    print("-" * 47)
-    print(f"{year} total{'':>20}{format_time(total_ns, is_ns=True):>12}   {verdict} the {GOAL_S} s goal")
+    print("-" * 50)
+    print(f"{year} total{'':>17}{format_time(total_ns, is_ns=True):>15}")
     return 1 if bad else 0
 
 
