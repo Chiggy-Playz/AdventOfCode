@@ -239,23 +239,23 @@ fn cmd_test(year: u16, day: u8) -> i32 {
         let lines: Vec<&str> = text.lines().collect();
         let expected = read_expected(&path.with_extension("out"));
 
-        let mut cells = Vec::new();
+        let note = if expected.is_none() { "  (no .out file, nothing to compare)" } else { "" };
+        println!("  test {n}{note}");
+
         for (i, part) in [part1, part2].into_iter().enumerate() {
             let outcome = run_part(part, &lines, 1);
             let name = i + 1;
             let cell = match expected.as_ref().map(|e| &e[i]) {
                 None => format!("part{name} {}", outcome.answer),
                 Some(None) => format!("part{name} n/a"),
-                Some(Some(want)) if *want == outcome.answer => format!("part{name} PASS"),
+                Some(Some(want)) if *want == outcome.answer => format!("part{name} PASS ({})", outcome.answer),
                 Some(Some(want)) => {
                     failed = true;
                     format!("part{name} FAIL (got {}, expected {want})", outcome.answer)
                 }
             };
-            cells.push(cell);
+            println!("    {cell}");
         }
-        let note = if expected.is_none() { "  (no .out file, nothing to compare)" } else { "" };
-        println!("  test {n}  {}{note}", cells.join("   "));
     }
     failed as i32
 }
