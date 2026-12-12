@@ -1,4 +1,4 @@
-
+from collections import Counter
 from typing import TypeAlias
 
 from utils.input_manager import get_input
@@ -9,19 +9,23 @@ InputType: TypeAlias = list[str]
 
 
 def part1(lines: InputType):
-    counts = {}
-    for line in lines:
-        counts[line] = counts.get(line, 0) + 1 
-    top3 = (int(x[0]) for x in sorted(counts.items(), key=lambda x: x[1], reverse=True))
-    return next(top3) * next(top3) * next(top3)
+    most_common = Counter(lines).most_common(3)
+
+    result = 1
+    for x, i in most_common:
+        result *= int(x)
+
+    return result
 
 
 def part2(lines: InputType):
-    counts = {}
-    for line in lines:
-        counts[line] = counts.get(line, 0) + 1 
-    top3 = (int(x[0]) for x in sorted(counts.items(), key=lambda x: x[1]))
-    return next(top3) * next(top3) * next(top3)
+    most_common = Counter(lines).most_common()[:-4:-1]
+
+    result = 1
+    for x, i in most_common:
+        result *= int(x)
+
+    return result
 
 
 def main(lines: InputType):
