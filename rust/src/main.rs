@@ -1,17 +1,11 @@
 mod cli;
+mod days;
+mod runner;
+mod y2026;
 
 use clap::Parser;
-use cli::{Cli, Day};
 
 fn main() {
-    let cli = Cli::parse();
-
-    println!(
-        "Year {}, day {}",
-        cli.year,
-        match cli.day {
-            Day::All => "all".to_string(),
-            Day::One(d) => d.to_string(),
-        }
-    );
+    let cli = cli::Cli::parse();
+    std::process::exit(runner::run(&cli));
 }

@@ -42,5 +42,5 @@ pub struct Cli {
 
     /// Runs per part; the median is reported
     #[arg(long, default_value_t = 3)]
-    pub bench: i32,
+    pub bench: u32,
 }
