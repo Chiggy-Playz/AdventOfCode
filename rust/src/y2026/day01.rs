@@ -1,44 +1,60 @@
-use std::collections::{BinaryHeap, HashMap};
-
 pub fn part1(lines: &[&str]) -> String {
-    let mut map: HashMap<&str, i32> = HashMap::new();
-    let mut heap: BinaryHeap<(i32, &str)> = BinaryHeap::new();
+    // Inputs are like 3 digits so we can just have an array L M A O
+
+    let mut arr = [0; 1000];
 
     for line in lines {
-        *map.entry(line).or_insert(0) += 1;
+        arr[line.parse::<usize>().unwrap()] += 1;
     }
 
-    for (line, count) in map.iter() {
-        heap.push((*count, line));
+    // (count, value), kept sorted biggest first. Tuples compare count, then value.
+    let mut top = [(0, 0); 3];
+
+    for (value, &count) in arr.iter().enumerate() {
+        let entry = (count, value);
+        if entry > top[2] {
+            top[2] = entry;
+            if top[2] > top[1] {
+                top.swap(1, 2);
+            }
+            if top[1] > top[0] {
+                top.swap(0, 1);
+            }
+        }
     }
 
-    let mut result: i32 = 1;
-
-    for _ in 0..3 {
-        let (_, num) = heap.pop().unwrap();
-        result *= num.parse::<i32>().unwrap();
-    }
-
+    let result: usize = top.iter().map(|&(_, value)| value).product();
     result.to_string()
 }
 
 pub fn part2(lines: &[&str]) -> String {
-    let mut map: HashMap<&str, i32> = HashMap::new();
-    let mut heap = BinaryHeap::new();
+    // Inputs are like 3 digits so we can just have an array L M A O
+
+    let mut arr = [0; 1000];
 
     for line in lines {
-        *map.entry(line).or_insert(0) -= 1;
+        arr[line.parse::<usize>().unwrap()] -= 1;
     }
 
-    for (line, count) in map.iter() {
-        heap.push((*count, line));
-    }
-    let mut result: i64 = 1;
+    // (count, value), kept small first. Tuples compare count, then value.
+    let mut top = [(-1000, 1000); 3];
 
-    for _ in 0..3 {
-        let (_, num) = heap.pop().unwrap();
-        result *= num.parse::<i64>().unwrap();
+    for (value, &count) in arr.iter().enumerate() {
+        if count == 0 {
+            continue;
+        }
+        let entry = (count, value);
+        if entry > top[2] {
+            top[2] = entry;
+            if top[2] > top[1] {
+                top.swap(1, 2);
+            }
+            if top[1] > top[0] {
+                top.swap(0, 1);
+            }
+        }
     }
 
+    let result: usize = top.iter().map(|&(_, value)| value).product();
     result.to_string()
 }
